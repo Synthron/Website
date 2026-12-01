@@ -17,6 +17,7 @@ html.theme-terminal {
   --color-code-number: var(--terminal-text);
   --color-code-string: var(--terminal-text);
   --font-sans: var(--font-mono);
+  --font-mono: "Fixedsys", "Terminal", "Courier New", "Lucida Console", monospace;
   --radius: 0;
   --radius-pill: 0;
   --border-width: 0.125rem;
@@ -24,6 +25,12 @@ html.theme-terminal {
 
 html.theme-terminal body {
   font-family: var(--font-mono);
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: grayscale;
+  font-smooth: never;
+  text-rendering: optimizespeed;
+  font-kerning: none;
+  font-variant-ligatures: none;
 }
 
 html.theme-terminal body::before {
