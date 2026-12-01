@@ -15,35 +15,35 @@ Agents never write or translate site content. The build warns about every leftov
 | Project                    | Page created | Page written | Page translated |
 | -------------------------- | :----------: | :----------: | :-------------: |
 | DCF77 Uhr                  | [x]          | [ ]          | [ ]             |
-| SynPLC (mit Unterseiten)   | [x]          | [ ]          | [ ]             |
-| ↳ CPU                      | [x]          | [ ]          | [ ]             |
-| ↳ CPU Piggyback            | [x]          | [ ]          | [ ]             |
-| ↳ DI                       | [x]          | [ ]          | [ ]             |
-| ↳ DO                       | [x]          | [ ]          | [ ]             |
-| ↳ AI                       | [x]          | [ ]          | [ ]             |
-| ↳ AO                       | [x]          | [ ]          | [ ]             |
-| ↳ XT                       | [x]          | [ ]          | [ ]             |
-| ModLab (mit Unterseiten)   | [x]          | [ ]          | [ ]             |
-| ↳ Main                     | [x]          | [ ]          | [ ]             |
-| ↳ Backplane                | [x]          | [ ]          | [ ]             |
-| ↳ Bus Termination          | [x]          | [ ]          | [ ]             |
-| ↳ LNT                      | [x]          | [ ]          | [ ]             |
-| ↳ SMPS                     | [x]          | [ ]          | [ ]             |
-| ↳ Function Generator       | [x]          | [ ]          | [ ]             |
-| ↳ Load                     | [x]          | [ ]          | [ ]             |
-| ↳ Diode Tester             | [x]          | [ ]          | [ ]             |
-| ↳ Power Monitor            | [x]          | [ ]          | [ ]             |
-| 6502 SBC (mit Unterseiten) | [x]          | [ ]          | [ ]             |
-| ↳ Hardware                 | [x]          | [ ]          | [ ]             |
-| ↳ Software                 | [x]          | [ ]          | [ ]             |
-| ↳ Inbetriebnahme           | [x]          | [ ]          | [ ]             |
+| SynPLC (mit Unterseiten)   | [ ]          | [ ]          | [ ]             |
+| ↳ CPU                      | [ ]          | [ ]          | [ ]             |
+| ↳ CPU Piggyback            | [ ]          | [ ]          | [ ]             |
+| ↳ DI                       | [ ]          | [ ]          | [ ]             |
+| ↳ DO                       | [ ]          | [ ]          | [ ]             |
+| ↳ AI                       | [ ]          | [ ]          | [ ]             |
+| ↳ AO                       | [ ]          | [ ]          | [ ]             |
+| ↳ XT                       | [ ]          | [ ]          | [ ]             |
+| ModLab (mit Unterseiten)   | [ ]          | [ ]          | [ ]             |
+| ↳ Main                     | [ ]          | [ ]          | [ ]             |
+| ↳ Backplane                | [ ]          | [ ]          | [ ]             |
+| ↳ Bus Termination          | [ ]          | [ ]          | [ ]             |
+| ↳ LNT                      | [ ]          | [ ]          | [ ]             |
+| ↳ SMPS                     | [ ]          | [ ]          | [ ]             |
+| ↳ Function Generator       | [ ]          | [ ]          | [ ]             |
+| ↳ Load                     | [ ]          | [ ]          | [ ]             |
+| ↳ Diode Tester             | [ ]          | [ ]          | [ ]             |
+| ↳ Power Monitor            | [ ]          | [ ]          | [ ]             |
+| 6502 SBC (mit Unterseiten) | [ ]          | [ ]          | [ ]             |
+| ↳ Hardware                 | [ ]          | [ ]          | [ ]             |
+| ↳ Software                 | [ ]          | [ ]          | [ ]             |
+| ↳ Inbetriebnahme           | [ ]          | [ ]          | [ ]             |
 | S65 (mit Unterseiten)      | [ ]          | [ ]          | [ ]             |
 | Röhrenverstärker 6L6       | [x]          | [x]          | [x]             |
 | Gitarrenverstärker         | [x]          | [ ]          | [ ]             |
 | Modular 6502               | [ ]          | [ ]          | [ ]             |
-| Plantomation               | [x]          | [ ]          | [ ]             |
-| ↳ V1                       | [x]          | [ ]          | [ ]             |
-| ↳ V2                       | [x]          | [ ]          | [ ]             |
+| Plantomation               | [ ]          | [ ]          | [ ]             |
+| ↳ V1                       | [ ]          | [ ]          | [ ]             |
+| ↳ V2                       | [ ]          | [ ]          | [ ]             |
 | 3D-Drucker?                | [ ]          | [ ]          | [ ]             |
 | Kalkulationsprogramm       | [ ]          | [ ]          | [ ]             |
 
@@ -53,8 +53,8 @@ Agents never write or translate site content. The build warns about every leftov
 | -------------------------- | :----------: | :----------: | :-------------: |
 | Moxon Dual Band            | [x]          | [x]          | [x]             |
 | QMX Mikro Kapsel           | [x]          | [x]          | [x]             |
-| 5+8ele Yagi und SCAD Teile | [ ]          | [ ]          | [ ]             |
 | Endfed mit Spule           | [x]          | [ ]          | [ ]             |
+| 5+8ele Yagi und SCAD Teile | [ ]          | [ ]          | [ ]             |
 | QMX Tuner                  | [ ]          | [ ]          | [ ]             |
 | QMX 10W Upgrade            | [ ]          | [ ]          | [ ]             |
 | Signal Stick               | [ ]          | [ ]          | [ ]             |
