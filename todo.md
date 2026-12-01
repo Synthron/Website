@@ -6,6 +6,8 @@ Open tasks only: finished items are deleted, not ticked. Every item has an ID: `
 
 Agents never write or translate site content. The build warns about every leftover placeholder (`TODO`, `TODO_…`, "Placeholder paragraph").
 
+## Topics (Agent)
+
 ## Topics (User)
 
 ### General Projects

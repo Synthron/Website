@@ -113,3 +113,24 @@ for (const rel of pages) {
     });
   });
 }
+
+test('terminal Easter egg activates only for the exact css=terminal value and follows internal links', async ({ page }) => {
+  await page.goto('/en/index.html?css=terminal', { waitUntil: 'networkidle' });
+  await expect(page.locator('html')).toHaveClass(/(?:^|\s)theme-terminal(?:\s|$)/);
+  await expect(page.locator('link[href*="css/terminal.css"]')).toHaveCount(1);
+  await expect(page.locator('a[href="/en/projects.html?css=terminal"]').first()).toBeAttached();
+
+  await page.goto('/en/index.html?css=unknown', { waitUntil: 'networkidle' });
+  await expect(page.locator('html')).not.toHaveClass(/(?:^|\s)theme-terminal(?:\s|$)/);
+
+  await page.goto('/en/index.html', { waitUntil: 'networkidle' });
+  await expect(page.locator('html')).not.toHaveClass(/(?:^|\s)theme-terminal(?:\s|$)/);
+
+  await page.goto('/en/index.html?css=terminal', { waitUntil: 'networkidle' });
+  await page.click('a[href="/en/projects.html?css=terminal"]');
+  await expect(page).toHaveURL(/\/en\/projects\.html\?css=terminal$/);
+  await expect(page.locator('html')).toHaveClass(/(?:^|\s)theme-terminal(?:\s|$)/);
+
+  await page.goto('/en/projects.html', { waitUntil: 'networkidle' });
+  await expect(page.locator('html')).not.toHaveClass(/(?:^|\s)theme-terminal(?:\s|$)/);
+});

@@ -1,0 +1,82 @@
+/* Terminal Easter Egg: layout and monochrome overrides */
+
+html.theme-terminal {
+  --color-bg: var(--terminal-bg);
+  --color-surface: var(--terminal-surface);
+  --color-text: var(--terminal-text);
+  --color-muted: var(--terminal-muted);
+  --color-border: var(--terminal-border);
+  --color-accent: var(--terminal-accent);
+  --color-accent-hover: var(--terminal-accent-hover);
+  --color-on-accent: var(--terminal-on-accent);
+  --color-focus: var(--terminal-focus);
+  --color-error: var(--terminal-error);
+  --color-icon-badge: var(--terminal-icon-badge);
+  --color-code-keyword: var(--terminal-text);
+  --color-code-comment: var(--terminal-muted);
+  --color-code-number: var(--terminal-text);
+  --color-code-string: var(--terminal-text);
+  --font-sans: var(--font-mono);
+  --radius: 0;
+  --radius-pill: 0;
+  --border-width: 0.125rem;
+}
+
+html.theme-terminal body {
+  font-family: var(--font-mono);
+}
+
+html.theme-terminal body::before {
+  position: fixed;
+  z-index: 9999;
+  inset: 0;
+  background-image: url("../assets/img/terminal-scanlines.svg");
+  background-repeat: repeat;
+  pointer-events: none;
+  content: "";
+}
+
+html.theme-terminal .site-header,
+html.theme-terminal .site-footer,
+html.theme-terminal .project-card,
+html.theme-terminal .tag,
+html.theme-terminal .button,
+html.theme-terminal .nav-toggle,
+html.theme-terminal .tag-filter__button,
+html.theme-terminal .lang-switch__link,
+html.theme-terminal .code-block,
+html.theme-terminal .status-badge,
+html.theme-terminal .message {
+  border-radius: 0;
+}
+
+html.theme-terminal .site-header {
+  border-bottom-style: double;
+  border-bottom-width: 0.1875rem;
+}
+
+html.theme-terminal .site-footer {
+  border-top-style: double;
+  border-top-width: 0.1875rem;
+}
+
+html.theme-terminal .project-card,
+html.theme-terminal .code-block,
+html.theme-terminal .message {
+  border-width: var(--border-width);
+}
+
+html.theme-terminal .site-brand,
+html.theme-terminal h1,
+html.theme-terminal h2,
+html.theme-terminal h3,
+html.theme-terminal h4,
+html.theme-terminal .button,
+html.theme-terminal .nav-toggle,
+html.theme-terminal .tag-filter__button,
+html.theme-terminal .tag,
+html.theme-terminal .status-badge,
+html.theme-terminal .site-nav__link,
+html.theme-terminal .lang-switch__link {
+  font-family: var(--font-mono);
+}

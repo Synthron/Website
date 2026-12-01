@@ -102,8 +102,10 @@ Website/
     │   ├── layout.css     # Container, header, nav, footer, sections
     │   ├── components.css # Cards, tags, filter, buttons, messages
     │   ├── responsive.css # Breakpoints (640px, 960px), fluid type
+    │   ├── terminal.css    # Hidden monochrome/CRT terminal Easter egg
     │   └── no-js.css      # Keeps the mobile navigation visible without JavaScript
     ├── js/
+    │   ├── theme.js       # Early query-parameter theme bootstrap for Easter egg styles
     │   ├── main.js        # Bootstrap, initialises modules per page
     │   ├── projects.js    # Tag filter for the pre-rendered project list
     │   ├── nav.js         # Mobile navigation toggle
@@ -262,6 +264,10 @@ The `.htaccess` rules apply only on Apache; `npm run serve` ignores them, so alw
 - `https://dm7wb.de/de/` and `/en/` serve their `index.html`; a missing page deep in a language folder (`/en/does-not-exist`) shows the English `404.html`.
 - The flasher page has the `style-src 'self' 'unsafe-inline'` header in every language (`curl -sI https://dm7wb.de/de/proj/nixie-clock.html`).
 - `https://dm7wb.de/html/` is gone (404).
+
+### Easter Egg Styles
+
+A page can opt into the optional terminal style by opening it with the exact query parameter `?css=terminal`. The parameter is evaluated per HTTP document request: a missing, empty or unknown `css` value keeps the default style. When terminal mode is active, internal HTML-page links receive `css=terminal` while external links, hash links and local asset/file links remain unchanged. The theme is not persisted separately; reloading or opening an internal page outside a link returns to the default style unless the parameter is present. The style key and stylesheet name are both `terminal`; unknown keys are not mapped to a fallback stylesheet.
 
 ### Caching and Cache Busting
 
@@ -575,7 +581,7 @@ de/afu/t2lt.html, de/afu/t2lt/balun.html   # ham entry with a module (mapped col
 }
 ```
 
-- **Location**: `<lang>/<folder>/<parent page>/<module>.html`. `<folder>` is the collection folder of the parent in that language (`proj/`, `afu/` / `ham/`); the module folder is named like the parent's page in that language (mapped names from `data/pages.json` included). Deeper nesting and module folders without their overview page fail the build; renaming an overview page in `pages.json` moves its module folder (the build names the folder to rename).
+- **Location**: `<lang>/<folder>/<parent page>/<module>.html`. `<folder>` is the collection folder of the parent in that language (`proj/`, `afu` / `ham/`); the module folder is named like the parent's page in that language (mapped names from `data/pages.json` included). Deeper nesting and module folders without their overview page fail the build; renaming an overview page in `pages.json` moves its module folder (the build names the folder to rename).
 - **Data**: all fields required (schema [`scripts/schemas/modules.schema.json`](scripts/schemas/modules.schema.json)). `parent` is a project or ham id (both files are searched); `id` is lowercase, hyphenated and unique per parent and is the default-language file name; `status`, `date` and `image` follow the project rules; the file order is the order of previous/next. `title`/`summary` follow the language rules of projects (default language required; `TODO` or missing hides the module there and warns); a `DRAFT` title prefix marks a draft module (page built, skipped by previous/next and the sitemap).
 - **Visibility**: a module is shown in a language only where its parent and the module itself are (texts and page present). Hidden module pages are not built; the language selector and `hreflang` pair module pages only where both versions are shown. Module pages without a `modules.json` entry or of an unknown parent fail.
 - **File names**: the same name in every language at first; rename one per language with a module group in `data/pages.json` (`{ "de": "proj/synsps/netzteil.html", "en": "proj/synplc/power-supply.html" }`; only module pages, each in the module folder of its language).
@@ -596,21 +602,3 @@ de/afu/t2lt.html, de/afu/t2lt/balun.html   # ham entry with a module (mapped col
 | `data/folders.json` | Collection folder names per language (`{ "ham": { "de": "afu" } }`), see [Languages](#languages). Optional; unmapped languages use the key. |
 | `data/code-languages.json` | Syntax highlighting rules per code language, keyed by the `data-lang` value (lowercase, hyphenated; shipped: `c`, `cpp`, `js`, `python`, `bash`, `ca65`). Per language: `keywords` (required, whole words), `ignoreCase` (keywords only), `lineComment` (prefixes such as `//`, `#`, `;`), `blockComment` (pairs such as `["/*", "*/"]`), `strings` (single-character quotes; a string ends at the line end, `\` escapes), `number` and `word` (JavaScript regex sources; defaults: decimal/float/`0x`/`0b` numbers and `[A-Za-z_]\w*` words; e.g. `#?[A-Za-z_]\w*` makes `#include` a keyword, `\$[\da-fA-F]+\|%[01]+` matches 6502 numbers; double every backslash in JSON). Matching order: comment, string, number, word. Add a language by adding an entry; invalid or empty-matching patterns fail the build. Optional; a missing file means no highlighting. |
 | `data/site.json` | See [Site Config](#site-config-datasitejson). |
-
-## Open Work
-
-Open tasks are tracked in [`todo.md`](todo.md) (open items only; finished items are removed).
-
-## Decisions
-
-Standing decisions that guide further work.
-
-- **Hosting**: Apache at `dm7wb.de`, manual SFTP upload of `dist/`; Cloudflare is DNS only (no proxy, so the HTTPS redirect in `.htaccess` cannot loop); no CI — see [Deployment](#deployment).
-- **npm packages**: allowed for the build and tooling; the built site stays free of tracking, cookies and external services.
-- **Tooling integration**: the installed packages are wired in via npm scripts and config files (see [Tooling Packages](#tooling-packages)); approved 2026-10-27.
-- **Build checks**: HTML rule violations (one `h1`, `<html lang>`, `alt`, no inline scripts or `style` attributes) fail the build instead of warning.
-- **Colour scheme**: follows `prefers-color-scheme`; no dark-mode toggle.
-- **Languages**: German (default) and English; one folder per language (`de/`, `en/`) plus a common landing page and 404 at the root; the root redirects by `Accept-Language` (`302`) and falls back to the landing page; tags, titles and summaries are defined per language; `status` keeps German keys with labels per language; missing translations hide a project in that language and warn; no redirects from the old `/html/` URLs; all translations come from the owner.
-- **Ham radio section**: own data file `data/ham.json` with pages in the ham collection folder (`de/afu/`, `en/ham/`); listed only on `hamradio.html` (not on `projects.html` or the home page); fixed tag vocabulary per language in the schema.
-- **Folder mapping**: collection folders may have a name per language (`data/folders.json`); the keys (`proj`, `ham`) stay the internal names; the source tree carries the mapped names; no redirects from the old `de/ham/` URLs (site still under construction).
-- **Module pages**: one level below a project or ham overview page (`<folder>/<parent page>/<module>.html`), data in `data/modules.json`; linked by hand from the overview page (the build warns about unlinked modules); previous/next in file order; project and ham ids are unique across both files.

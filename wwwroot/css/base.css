@@ -18,6 +18,19 @@
   /* Dark badge behind white glyph icons (e.g. Github mark) */
   --color-icon-badge: #1f1f1f;
 
+  /* Terminal Easter Egg */
+  --terminal-bg: #111;
+  --terminal-surface: #111;
+  --terminal-text: #f2f2ef;
+  --terminal-muted: #c4c4bf;
+  --terminal-border: #f2f2ef;
+  --terminal-accent: #fff;
+  --terminal-accent-hover: #d4d4d0;
+  --terminal-on-accent: #111;
+  --terminal-focus: #fff;
+  --terminal-error: #fff;
+  --terminal-icon-badge: #111;
+
   /* Syntax highlighting in code blocks */
   --color-code-keyword: #7a3e9d;
   --color-code-comment: #5d6560;
