@@ -85,38 +85,6 @@
     "featured": false
   },
   {
-    "id": "synplc",
-    "title": {
-      "de": "DRAFT SynPLC",
-      "en": "DRAFT SynPLC"
-    },
-    "summary": {
-      "de": "Selbstbau-SPS auf STM32-Basis",
-      "en": "DIY PLC based on STM32"
-    },
-    "tags": {
-      "de": [
-        "elektronik",
-        "stm32",
-        "software",
-        "3d-druck"
-      ],
-      "en": [
-        "electronics",
-        "stm32",
-        "3d-printing"
-      ]
-    },
-    "status": "pausiert",
-    "date": "2026-10",
-    "links": {
-      "repo": "https://github.com/Synthron/SynPLC",
-      "demo": null
-    },
-    "image": "assets/img/synplc/SynPLC.svg",
-    "featured": false
-  },
-  {
     "id": "6l6-amp",
     "title": {
       "de": "6L6 Audioverstärker",
@@ -161,83 +129,6 @@
     },
     "status": "fertig",
     "date": "2026-10",
-    "links": {
-      "repo": null,
-      "demo": null
-    },
-    "image": "assets/img/placeholder.svg",
-    "featured": false
-  },
-  {
-    "id": "modlab",
-    "title": {
-      "de": "DRAFT ModLab",
-      "en": "DRAFT ModLab"
-    },
-    "summary": {
-      "de": "Modulare Elektronik-Arbeitsstation",
-      "en": "Modular electronics workstation"
-    },
-    "tags": {
-      "de": [],
-      "en": []
-    },
-    "status": "pausiert",
-    "date": "2026-11",
-    "links": {
-      "repo": null,
-      "demo": null
-    },
-    "image": "assets/img/modlab/modlab_logo.webp",
-    "featured": false
-  },
-  {
-    "id": "plantomation",
-    "title": {
-      "de": "DRAFT Plantomation",
-      "en": "TODO"
-    },
-    "summary": {
-      "de": "Automatische Pflanzenbewässerung mit ESP32, kapazitiven Bodenfeuchtesensoren und Webinterface",
-      "en": "TODO"
-    },
-    "tags": {
-      "de": [
-        "elektronik",
-        "software",
-        "esp32",
-        "3d-druck"
-      ],
-      "en": []
-    },
-    "status": "in Arbeit",
-    "date": "2026-11",
-    "links": {
-      "repo": "https://github.com/Synthron/Plantomation",
-      "demo": null
-    },
-    "image": "assets/img/plantomation/plantomation_logo_notext.svg",
-    "featured": false
-  },
-  {
-    "id": "6502-sbc",
-    "title": {
-      "de": "DRAFT 65C02 Homebrew-Computer",
-      "en": "TODO"
-    },
-    "summary": {
-      "de": "Selbstgebauter Einplatinencomputer mit 65C02, 528kB RAM und eingebautem Logikanalysator",
-      "en": "TODO"
-    },
-    "tags": {
-      "de": [
-        "elektronik",
-        "software"
-      ],
-      "en": []
-    },
-    "status": "fertig",
-    "date": "2026-11",
     "links": {
       "repo": null,
       "demo": null
