@@ -1,5 +1,14 @@
 /* Terminal Easter Egg: layout and monochrome overrides */
 
+@font-face {
+  font-family: "VT323";
+  src: url("../assets/fonts/VT323/VT323-Regular.ttf") format("truetype");
+  size-adjust: 150%;
+  font-style: normal;
+  font-weight: 100;
+  font-display: block;
+}
+
 html.theme-terminal {
   --color-bg: var(--terminal-bg);
   --color-surface: var(--terminal-surface);
@@ -17,7 +26,7 @@ html.theme-terminal {
   --color-code-number: var(--terminal-text);
   --color-code-string: var(--terminal-text);
   --font-sans: var(--font-mono);
-  --font-mono: "Fixedsys", "Terminal", "Courier New", "Lucida Console", monospace;
+  --font-mono: "VT323", monospace;
   --radius: 0;
   --radius-pill: 0;
   --border-width: 0.125rem;

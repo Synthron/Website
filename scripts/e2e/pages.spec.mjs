@@ -115,9 +115,16 @@ for (const rel of pages) {
 }
 
 test('terminal Easter egg activates only for the exact css=terminal value and follows internal links', async ({ page }) => {
+  const requestedPaths = [];
+  page.on('request', (request) => requestedPaths.push(new URL(request.url()).pathname));
+
   await page.goto('/en/index.html?css=terminal', { waitUntil: 'networkidle' });
   await expect(page.locator('html')).toHaveClass(/(?:^|\s)theme-terminal(?:\s|$)/);
   await expect(page.locator('link[href*="css/terminal.css"]')).toHaveCount(1);
+  await expect(page.locator('link[rel="preload"][as="font"][href*="VT323-Regular.ttf"]')).toHaveCount(1);
+  expect(requestedPaths.indexOf('/assets/fonts/VT323/VT323-Regular.ttf')).toBeLessThan(requestedPaths.indexOf('/css/terminal.css'));
+  const loadedFonts = await page.evaluate(() => document.fonts.load('16px "VT323"'));
+  expect(loadedFonts.length, 'VT323 font face loaded').toBeGreaterThan(0);
   await expect(page.locator('a[href="/en/projects.html?css=terminal"]').first()).toBeAttached();
 
   await page.goto('/en/index.html?css=unknown', { waitUntil: 'networkidle' });
@@ -125,6 +132,7 @@ test('terminal Easter egg activates only for the exact css=terminal value and fo
 
   await page.goto('/en/index.html', { waitUntil: 'networkidle' });
   await expect(page.locator('html')).not.toHaveClass(/(?:^|\s)theme-terminal(?:\s|$)/);
+  await expect(page.locator('link[rel="preload"][as="font"][href*="VT323-Regular.ttf"]')).toHaveCount(0);
 
   await page.goto('/en/index.html?css=terminal', { waitUntil: 'networkidle' });
   await page.click('a[href="/en/projects.html?css=terminal"]');

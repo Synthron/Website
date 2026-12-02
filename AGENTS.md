@@ -20,7 +20,7 @@ This repository contains a personal project website built with **pure HTML, CSS 
 - Do not set cookies, and do not use `localStorage`, `sessionStorage`, or `IndexedDB` for user tracking.
 - Do not add third-party scripts, trackers, analytics, fonts, or CDN assets. The site must render with no external requests. **Only exception:** the vendored, self-hosted ESP Web Tools in `js/vendor/esp-web-tools/` (approved, see Protected Files).
 - Content Security Policy: never write a CSP by hand. Every page gets it from `{{csp}}` in `partials/head.html`. Pages containing `<esp-web-install-button>` automatically get `style-src 'self' 'unsafe-inline'` (required by ESP Web Tools); never add `'unsafe-inline'` anywhere else.
-- Use system font stacks only. Do not download web fonts.
+- Use system font stacks by default. Locally hosted font files are allowed only when the owner explicitly requests them for a specific use case; keep the exception scoped to that use case and include the font's required copyright and license notices with the files. Do not load fonts from external services or CDNs.
 - Keep the design minimal: no heavy shadows, gradients-for-decoration, or decorative animation.
 - Every page must be responsive, starting at 320px width.
 
@@ -208,7 +208,7 @@ The main development machine runs Windows with PowerShell 5.1.
 
 - Do not invent project data or page text, and do not translate site content on your own initiative. Use placeholders clearly marked as such (`TODO`, `TODO_<German label>`), or ask the user.
 - Do not add tracking, analytics, or consent banners (there are no cookies to consent to).
-- Do not replace the system font stack with custom or web fonts.
+- Do not replace the system font stack with custom or web fonts unless the owner explicitly requests locally hosted fonts for the specific use case. Keep any approved exception scoped to that use case and include the required copyright and license notices; external font services and CDNs remain prohibited.
 - Do not extend the build pipeline beyond its documented scope without user approval. npm packages for tooling are allowed, but nothing they produce may add tracking, cookies or external requests to `dist/`.
 - Do not run `--fix`, formatters or bulk image conversions over existing files without user approval, and never upload test or Lighthouse reports to external services.
 - Do not edit files in `dist/` or any other protected file (see Protected Files).

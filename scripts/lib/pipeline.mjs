@@ -199,9 +199,9 @@ export function applyDirectives(html, ctx, lists, nav, footerNav, strings) {
 // (.htaccess). Versions come from the content-hash map built by the build
 // (see build.mjs); lookups resolve wwwroot-relative paths.
 
-// Versionable file types: stylesheets, scripts, images, favicon.svg. HTML,
-// firmware manifests and .bin files stay unversioned (they are revalidated).
-const ASSET_RE = /\.(css|js|svg|png|jpe?g|webp|gif|ico)$/i;
+// Versionable file types: stylesheets, scripts, images, fonts, favicon.svg.
+// HTML, firmware manifests and .bin files stay unversioned (they are revalidated).
+const ASSET_RE = /\.(css|js|svg|png|jpe?g|webp|gif|ico|ttf)$/i;
 const SCHEME_RE = /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i;
 const URL_ATTR_RE = /\b(href|src)="([^"]*)"/g;
 const JS_IMPORT_RE = /(['"])(\.{1,2}\/[^'"\s]+\.js)\1/g;

@@ -37,7 +37,7 @@ DirectoryIndex index.html
 AddDefaultCharset UTF-8
 
 # Production caching. The build appends ?v=<sha256 hash> to every local
-# .css/.js/image URL (see README -> Caching and Cache Busting), so versioned
+# .css/.js/image/font URL (see README -> Caching and Cache Busting), so versioned
 # assets can be cached for one year; the version changes with the file.
 # HTML, firmware manifests (.json), binaries (.bin) and the sitemap/RSS feeds
 # (.xml) are not versioned and are revalidated on every request. No Cloudflare
@@ -47,7 +47,7 @@ AddDefaultCharset UTF-8
         Header set Cache-Control "no-cache"
     </FilesMatch>
 
-    <FilesMatch "\.(css|js|svg|webp|png|jpg|jpeg|gif|ico)$">
+    <FilesMatch "\.(css|js|svg|webp|png|jpg|jpeg|gif|ico|ttf)$">
         Header set Cache-Control "public, max-age=31536000, immutable"
     </FilesMatch>
 

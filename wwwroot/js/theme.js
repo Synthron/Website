@@ -20,6 +20,14 @@ function preserveTerminalLinks() {
 }
 
 if (cssTheme === 'terminal') {
+  const preload = document.createElement('link');
+  preload.rel = 'preload';
+  preload.as = 'font';
+  preload.type = 'font/ttf';
+  preload.crossOrigin = 'anonymous';
+  preload.href = new URL('../assets/fonts/VT323/VT323-Regular.ttf', document.currentScript.src).href;
+  document.head.append(preload);
+
   document.documentElement.classList.add('theme-terminal');
 
   if (document.readyState === 'loading') {
