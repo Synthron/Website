@@ -30,6 +30,14 @@ const warnedOgImages = new Set();
 const GIT_CONCURRENCY = 8;
 // Non-HTML files that also go through the token pass.
 const TEMPLATE_FILES = new Set(['robots.txt']);
+const CSS_BUNDLE = 'css/site.css';
+const CSS_BUNDLE_SOURCES = [
+  'css/base.css',
+  'css/layout.css',
+  'css/components.css',
+  'css/responsive.css',
+  'css/terminal.css',
+];
 
 const isSkipped = (rel) => SKIP_DIRS.has(rel.split('/')[0]) || SKIP_PATHS.some((prefix) => rel === prefix || rel.startsWith(`${prefix}/`)) || SKIP_FILES.has(rel) || SKIP_FILES.has(path.posix.basename(rel));
 // Our own ES modules (js/main.js, nav.js, projects.js) get their relative
@@ -59,9 +67,31 @@ async function computeVersions(files) {
       versions.set(rel, hash);
       outputs.set(rel, output);
     }
+    const cssBundle = CSS_BUNDLE_SOURCES.map((rel) => outputs.get(rel)).join('\n');
+    const cssBundleHash = shortHash(cssBundle);
+    if (cssBundleHash !== versions.get(CSS_BUNDLE)) changed = true;
+    versions.set(CSS_BUNDLE, cssBundleHash);
+    outputs.set(CSS_BUNDLE, cssBundle);
     if (!changed) break;
   }
   return { versions, outputs };
+}
+
+function bundleStylesheets(html) {
+  let inserted = false;
+  const bundled = html.replace(/<link\b[^>]*>/gi, (tag) => {
+    if (!/\brel="stylesheet"/i.test(tag)) return tag;
+    const hrefMatch = tag.match(/\bhref="([^"]+)"/i);
+    if (!hrefMatch) return tag;
+    const href = hrefMatch[1];
+    const pathname = href.split(/[?#]/)[0].replaceAll('\\', '/');
+    if (!CSS_BUNDLE_SOURCES.some((source) => pathname.endsWith(source))) return tag;
+    if (inserted) return '';
+    inserted = true;
+    const bundleHref = `${href.slice(0, href.lastIndexOf('/') + 1)}site.css`;
+    return tag.replace(hrefMatch[0], `href="${bundleHref}"`);
+  });
+  return bundled.replace(/^[\t ]+(?=\r?$)/gm, '');
 }
 
 async function build({ check = false, clean = false } = {}) {
@@ -107,6 +137,11 @@ async function build({ check = false, clean = false } = {}) {
 
   const files = (await walk(SRC)).filter((rel) => !isSkipped(rel));
   const { versions, outputs } = await computeVersions(files);
+  if (!check) {
+    const bundlePath = path.join(DIST, CSS_BUNDLE);
+    await mkdir(path.dirname(bundlePath), { recursive: true });
+    await writeFile(bundlePath, outputs.get(CSS_BUNDLE));
+  }
 
   const prepared = new Map();
   for (const rel of files) {
@@ -116,6 +151,7 @@ async function build({ check = false, clean = false } = {}) {
     const isHtml = rel.endsWith('.html');
     if (!isHtml && !TEMPLATE_FILES.has(rel)) {
       if (check) continue; // validation only: nothing to write
+      if (CSS_BUNDLE_SOURCES.includes(rel)) continue;
       await mkdir(path.dirname(to), { recursive: true });
       // CSS and our own JS are rewritten (url/import cache busting) in dist/.
       if (outputs.has(rel)) await writeFile(to, outputs.get(rel));
@@ -197,6 +233,7 @@ async function build({ check = false, clean = false } = {}) {
     ctx.flasher = isFlasherPage(output);
     output = applyTokens(output, ctx);
     output = applyDirectives(output, ctx, lists, nav, footerNav, strings);
+    output = bundleStylesheets(output);
     // Cache busting before raw blocks are restored, so code samples stay as-is.
     output = applyCacheBusting(output, rel, versions);
     output = restoreRaw(output, raw);
@@ -234,8 +271,8 @@ async function build({ check = false, clean = false } = {}) {
   const base = check ? SRC : DIST;
   // RSS feed per language (<lang>/feed.xml), written after the checks.
   const feedRel = (code) => `${pageDir(code)}/feed.xml`;
-  const feeds = new Set(site.languages.map(({ code }) => feedRel(code)));
-  for (const [rel, html] of pages) await checkLinks(rel, html, base, feeds);
+  const generated = new Set([...site.languages.map(({ code }) => feedRel(code)), CSS_BUNDLE]);
+  for (const [rel, html] of pages) await checkLinks(rel, html, base, generated);
 
   checkOrphanPages(infoByRel, pageIndex, byId);
   checkModuleLinks(pages, moduleLinks);

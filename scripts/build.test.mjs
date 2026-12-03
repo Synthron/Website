@@ -53,6 +53,20 @@ test.after(async () => {
 test('build:clean omits draft pages and their modules from files, links, sitemap and feeds', { timeout: 180000 }, async () => {
   await build([]);
   const dist = path.join(site, 'dist');
+  const builtFiles = new Set(await listFiles(dist));
+  const home = await readFile(path.join(dist, 'de', 'index.html'), 'utf8');
+  const cssBundle = await readFile(path.join(dist, 'css', 'site.css'), 'utf8');
+  assert.match(home, /href="\.\.\/css\/site\.css\?v=[a-f0-9]+"/);
+  assert.match(home, /href="\.\.\/css\/no-js\.css\?v=[a-f0-9]+"/);
+  assert.doesNotMatch(home, /css\/(?:base|layout|components|responsive|terminal)\.css/);
+  assert.ok(cssBundle.indexOf('--color-bg:') < cssBundle.indexOf('.container {'));
+  assert.ok(cssBundle.indexOf('.container {') < cssBundle.indexOf('/* Buttons */'));
+  assert.ok(cssBundle.indexOf('/* Buttons */') < cssBundle.indexOf('@media (min-width: 640px)'));
+  assert.ok(cssBundle.indexOf('@media (min-width: 640px)') < cssBundle.indexOf('html.theme-terminal {'));
+  for (const file of ['css/base.css', 'css/layout.css', 'css/components.css', 'css/responsive.css', 'css/terminal.css']) {
+    assert.ok(!builtFiles.has(file), `${file} should only be included in the bundle`);
+  }
+  assert.ok(builtFiles.has('css/no-js.css'));
   const regular = new Set((await listFiles(dist)).filter((file) => file.endsWith('.html')));
   assert.ok(regular.has('de/proj/sy317/fx-wip.html') && regular.has('de/proj/sy317/fx-ok.html'));
 

@@ -120,9 +120,9 @@ test('terminal Easter egg activates only for the exact css=terminal value and fo
 
   await page.goto('/en/index.html?css=terminal', { waitUntil: 'networkidle' });
   await expect(page.locator('html')).toHaveClass(/(?:^|\s)theme-terminal(?:\s|$)/);
-  await expect(page.locator('link[href*="css/terminal.css"]')).toHaveCount(1);
+  await expect(page.locator('link[href*="css/site.css"]')).toHaveCount(1);
   await expect(page.locator('link[rel="preload"][as="font"][href*="VT323-Regular.ttf"]')).toHaveCount(1);
-  expect(requestedPaths.indexOf('/assets/fonts/VT323/VT323-Regular.ttf')).toBeLessThan(requestedPaths.indexOf('/css/terminal.css'));
+  expect(requestedPaths.indexOf('/assets/fonts/VT323/VT323-Regular.ttf')).toBeLessThan(requestedPaths.indexOf('/css/site.css'));
   const loadedFonts = await page.evaluate(() => document.fonts.load('16px "VT323"'));
   expect(loadedFonts.length, 'VT323 font face loaded').toBeGreaterThan(0);
   await expect(page.locator('a[href="/en/projects.html?css=terminal"]').first()).toBeAttached();
