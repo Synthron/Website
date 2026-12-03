@@ -1,6 +1,6 @@
 {
   "de": [
-    { "label": "Start", "href": "index.html" },
+    { "label": "Startseite", "href": "index.html" },
     { "label": "Über mich", "href": "about.html" },
     { "label": "Projekte", "href": "projekte.html" },
     { "label": "Amateurfunk", "href": "amateurfunk.html" }
