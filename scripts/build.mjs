@@ -35,6 +35,7 @@ const CSS_BUNDLE_SOURCES = [
   'css/base.css',
   'css/layout.css',
   'css/components.css',
+  'css/winter.css',
   'css/responsive.css',
   'css/terminal.css',
 ];

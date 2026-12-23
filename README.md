@@ -5,7 +5,7 @@ A minimal, responsive, personal project website built with pure HTML, CSS and Ja
 ## Core Directives
 
 1. **Pure stack**: the built site uses HTML5, CSS3 and vanilla JavaScript (ES2020+) only; no frameworks or libraries in the browser. Tooling is npm: packages may be installed and used for the build and tooling (declared in `package.json`). The output in `dist/` stays free of tracking, cookies and external services (see directives 5 and 8).
-2. **Minimalistic design**: restrained colour palette, generous whitespace, no decorative noise, no animations beyond subtle transitions.
+2. **Minimalistic design**: restrained colour palette, generous whitespace, no decorative noise, no animations beyond subtle transitions. The explicitly activated winter Easter egg is an exception.
 3. **Responsive**: mobile-first layout; must work from 320px width up to large desktop screens.
 4. **System fonts by default**: use the default font stack (`system-ui, -apple-system, "Segoe UI", Roboto, sans-serif` and `ui-monospace, monospace` for code). Locally hosted font files are allowed only when the owner explicitly requests them for a specific use case; keep that exception scoped to the use case and include the font's required copyright and license notices. Do not load fonts from external services or CDNs.
 5. **No cookies**: no cookies, no `localStorage`/`sessionStorage` for tracking, no third-party trackers, analytics or embeds that set cookies.
@@ -53,7 +53,8 @@ Website/
 │   │   ├── pages.spec.mjs # Every built page: 320/768/1280 px, console, requests, storage, focus; HTTP CSP header (inline styles on flasher pages only)
 │   │   ├── language.spec.mjs # Language setup of the built site (lang, canonical, hreflang, selector, sitemap, RSS feeds, root redirect)
 │   │   ├── modules.spec.mjs  # Module pages (header, back/previous/next links, language pairs, hidden modules)
-│   │   └── filter.spec.mjs   # Ham tag filter on the ham listing pages (hide/show entries, status count)
+│   │   ├── filter.spec.mjs   # Ham tag filter on the ham listing pages (hide/show entries, status count)
+│   │   └── winter.spec.mjs   # Winter theme, accessibility and responsive behaviour
 │   ├── create.mjs         # Scaffold a new project / ham page (or module page, --module) + data entry
 │   ├── dev.mjs            # Dev server: build, serve, watch, live reload
 │   ├── firmware.mjs       # Scaffold an assets/firmware/<suite>/manifest.json
@@ -101,6 +102,7 @@ Website/
     │   ├── base.css       # Reset, custom properties, typography, colour schemes
     │   ├── layout.css     # Container, header, nav, footer, sections
     │   ├── components.css # Cards, tags, filter, buttons, messages
+    │   ├── winter.css     # Optional falling circuit symbols
     │   ├── responsive.css # Breakpoints (640px, 960px), fluid type
     │   ├── terminal.css    # Hidden monochrome/CRT terminal Easter egg
     │   └── no-js.css      # Keeps the mobile navigation visible without JavaScript
@@ -109,6 +111,7 @@ Website/
     │   ├── main.js        # Bootstrap, initialises modules per page
     │   ├── projects.js    # Tag filter for the pre-rendered project list
     │   ├── nav.js         # Mobile navigation toggle
+    │   ├── winter.js      # Optional decorative winter overlay
     │   └── vendor/        # Vendored third-party JS (no CDN)
     │       └── esp-web-tools/  # ESP Web Tools web flasher (self-contained)
     ├── data/              # Build input only (not copied to dist/)
@@ -268,7 +271,9 @@ The `.htaccess` rules apply only on Apache; `npm run serve` ignores them, so alw
 
 ### Easter Egg Styles
 
-A page can opt into the optional terminal style by opening it with the exact query parameter `?css=terminal`. The parameter is evaluated per HTTP document request: a missing, empty or unknown `css` value keeps the default style. When terminal mode is active, internal HTML-page links receive `css=terminal` while external links, hash links and local asset/file links remain unchanged. The theme is not persisted separately; reloading or opening an internal page outside a link returns to the default style unless the parameter is present. The style key and stylesheet name are both `terminal`; unknown keys are not mapped to a fallback stylesheet. Terminal text uses the locally hosted Digital Numbers font, with its manifest and OFL license under `assets/fonts/DigitalNumbers/`.
+A page can opt into the optional terminal style by opening it with the exact query parameter `?css=terminal`. The parameter is evaluated per HTTP document request: a missing, empty or unknown `css` value keeps the default style. When terminal mode is active, internal HTML-page links receive `css=terminal` while external links, hash links and local asset/file links remain unchanged. The theme is not persisted separately; reloading or opening an internal page outside a link returns to the default style unless the parameter is present. Terminal text uses the locally hosted VT323 font, with its license under `assets/fonts/VT323/`.
+
+The optional winter style is activated with `?css=winter` and follows the same link and persistence rules. A fixed, non-interactive overlay draws small grey circuit symbols in front of the page, with fewer symbols on narrow screens and colours adapted to light and dark mode. It is hidden from assistive technology, disabled when reduced motion is requested and paused in background tabs. With JavaScript disabled, the page remains unchanged. This optional animation is an exception to the minimalistic design directive.
 
 ### Caching and Cache Busting
 

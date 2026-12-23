@@ -1,8 +1,6 @@
 const cssTheme = new URLSearchParams(window.location.search).get('css');
 
-function preserveTerminalLinks() {
-  if (cssTheme !== 'terminal') return;
-
+function preserveThemeLinks() {
   document.querySelectorAll('a[href]').forEach((link) => {
     const href = link.getAttribute('href');
     if (!href || href.startsWith('#')) return;
@@ -14,7 +12,7 @@ function preserveTerminalLinks() {
 
     if (!url.pathname.endsWith('/') && !/\.html?$/i.test(url.pathname)) return;
 
-    url.searchParams.set('css', 'terminal');
+    url.searchParams.set('css', cssTheme);
     link.href = `${url.pathname}${url.search}${url.hash}`;
   });
 }
@@ -30,9 +28,14 @@ if (cssTheme === 'terminal') {
 
   document.documentElement.classList.add('theme-terminal');
 
+}
+
+if (cssTheme === 'terminal' || cssTheme === 'winter') {
+  if (cssTheme === 'winter') document.documentElement.classList.add('theme-winter');
+
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', preserveTerminalLinks, { once: true });
+    document.addEventListener('DOMContentLoaded', preserveThemeLinks, { once: true });
   } else {
-    preserveTerminalLinks();
+    preserveThemeLinks();
   }
 }

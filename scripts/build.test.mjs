@@ -58,12 +58,13 @@ test('build:clean omits draft pages and their modules from files, links, sitemap
   const cssBundle = await readFile(path.join(dist, 'css', 'site.css'), 'utf8');
   assert.match(home, /href="\.\.\/css\/site\.css\?v=[a-f0-9]+"/);
   assert.match(home, /href="\.\.\/css\/no-js\.css\?v=[a-f0-9]+"/);
-  assert.doesNotMatch(home, /css\/(?:base|layout|components|responsive|terminal)\.css/);
+  assert.doesNotMatch(home, /css\/(?:base|layout|components|winter|responsive|terminal)\.css/);
   assert.ok(cssBundle.indexOf('--color-bg:') < cssBundle.indexOf('.container {'));
   assert.ok(cssBundle.indexOf('.container {') < cssBundle.indexOf('/* Buttons */'));
   assert.ok(cssBundle.indexOf('/* Buttons */') < cssBundle.indexOf('@media (min-width: 640px)'));
   assert.ok(cssBundle.indexOf('@media (min-width: 640px)') < cssBundle.indexOf('html.theme-terminal {'));
-  for (const file of ['css/base.css', 'css/layout.css', 'css/components.css', 'css/responsive.css', 'css/terminal.css']) {
+  assert.ok(cssBundle.indexOf('.winter-overlay {') < cssBundle.indexOf('@media (min-width: 640px)'));
+  for (const file of ['css/base.css', 'css/layout.css', 'css/components.css', 'css/winter.css', 'css/responsive.css', 'css/terminal.css']) {
     assert.ok(!builtFiles.has(file), `${file} should only be included in the bundle`);
   }
   assert.ok(builtFiles.has('css/no-js.css'));
