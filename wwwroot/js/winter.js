@@ -30,6 +30,7 @@ export function initWinter() {
       svg.classList.add('winter-symbol');
       svg.setAttribute('viewBox', '0 0 32 24');
       path.setAttribute('d', SYMBOLS[index % SYMBOLS.length]);
+      path.setAttribute('transform', `rotate(${Math.floor(Math.random() * 360)} 16 12)`);
       svg.append(path);
       overlay.append(svg);
     }

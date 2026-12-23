@@ -12,6 +12,7 @@
   top: -2rem;
   width: 2rem;
   height: 1.5rem;
+  overflow: visible;
   fill: none;
   stroke: currentcolor;
   stroke-linecap: round;

@@ -16,6 +16,23 @@ test('winter mode activates only for its exact parameter and follows internal li
   await expect(page.locator('.winter-overlay')).toHaveCount(1);
 });
 
+test('circuit symbols receive individual random rotations without replacing the fall animation', async ({ page }) => {
+  await page.addInitScript(() => {
+    let sample = 0;
+    Math.random = () => (sample++ % 12) / 12;
+  });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/de/index.html?css=winter');
+  const paths = page.locator('.winter-symbol path');
+  await expect(paths).toHaveCount(12);
+  const rotations = await paths.evaluateAll((elements) => elements.map((element) => element.getAttribute('transform')));
+  expect(new Set(rotations).size).toBe(12);
+  expect(rotations[0]).toBe('rotate(0 16 12)');
+  expect(rotations[3]).toBe('rotate(90 16 12)');
+  await expect(page.locator('.winter-symbol').first()).toHaveCSS('overflow', 'visible');
+  await expect(page.locator('.winter-symbol').first()).toHaveCSS('animation-name', 'winter-fall');
+});
+
 for (const width of [320, 768, 1280]) {
   for (const colorScheme of ['light', 'dark']) {
     test(`${width}px ${colorScheme}: decorative symbols do not interfere with the page`, async ({ page, context, baseURL }) => {
