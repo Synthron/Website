@@ -6,6 +6,16 @@ Open tasks only: finished items are deleted, not ticked. Every item has an ID: `
 
 Agents never write or translate site content. The build warns about every leftover placeholder (`TODO`, `TODO_…`, "Placeholder paragraph").
 
+### build deployment
+
+`npm run build:clean` flags:
+- `npm run build:clean -- --terminal` for terminal easter egg
+- `npm run build:clean -- --winter` for winter easter egg
+- `npm run build:clean -- --no-img` for not deploying unused images
+
+full build:
+`npm run build:clean -- --terminal --winter --no-img`
+
 ## Topics (Agent)
 
 ## Topics (User)

@@ -27,6 +27,7 @@ test.before(async () => {
   await cp(SRC, path.join(site, 'wwwroot'), { recursive: true });
   const dataFile = path.join(site, 'wwwroot', 'data', 'modules.json');
   const modules = JSON.parse(await readFile(dataFile, 'utf8'));
+  await writeFile(path.join(site, 'wwwroot', 'assets', 'img', 'unused-build-test.svg'), '<svg></svg>');
   const entry = (id, title) => ({
     parent: 'sy317',
     id,
@@ -73,6 +74,9 @@ test('build:clean omits draft pages and their modules from files, links, sitemap
 
   await build(['--clean']);
   const files = await listFiles(dist);
+  const defaultCss = await readFile(path.join(dist, 'css', 'site.css'), 'utf8');
+  assert.doesNotMatch(defaultCss, /\.winter-overlay\s*\{/);
+  assert.doesNotMatch(defaultCss, /html\.theme-terminal\s*\{/);
   const clean = new Set(files.filter((file) => file.endsWith('.html')));
   const excluded = new Set([...regular].filter((file) => !clean.has(file)));
 
@@ -118,4 +122,23 @@ test('build:clean omits draft pages and their modules from files, links, sitemap
       assert.ok(!feed.includes('fx-wip'));
     }
   }
+
+  await build(['--clean', '--winter']);
+  const winterCss = await readFile(path.join(dist, 'css', 'site.css'), 'utf8');
+  assert.match(winterCss, /\.winter-overlay\s*\{/);
+  assert.doesNotMatch(winterCss, /html\.theme-terminal\s*\{/);
+
+  await build(['--clean', '--terminal']);
+  const terminalCss = await readFile(path.join(dist, 'css', 'site.css'), 'utf8');
+  assert.doesNotMatch(terminalCss, /\.winter-overlay\s*\{/);
+  assert.match(terminalCss, /html\.theme-terminal\s*\{/);
+
+  await build(['--clean', '--winter', '--terminal', '--no-img']);
+  const enabledFiles = new Set(await listFiles(dist));
+  const enabledCss = await readFile(path.join(dist, 'css', 'site.css'), 'utf8');
+  assert.match(enabledCss, /\.winter-overlay\s*\{/);
+  assert.match(enabledCss, /html\.theme-terminal\s*\{/);
+  assert.ok(enabledFiles.has('assets/img/sy317/sy317_pic.webp'), 'referenced page image should remain');
+  assert.ok(enabledFiles.has('assets/img/terminal-scanlines.svg'), 'stylesheet image should remain');
+  assert.ok(!enabledFiles.has('assets/img/unused-build-test.svg'), 'unreferenced image should be omitted');
 });

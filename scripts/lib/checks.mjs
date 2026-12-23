@@ -220,9 +220,9 @@ export const isPlaceholderImg = (rel) => PLACEHOLDER_IMG.test(path.posix.basenam
 
 // Warn about unused images in assets/img/ (placeholder*.svg are reserved and
 // always ignored) and leftover placeholder text.
-export async function checkUnusedAssets(pages) {
+export async function checkUnusedAssets(pages, extraText = '') {
   const imgFiles = (await walk(SRC)).filter((rel) => rel.startsWith('assets/img/'));
-  const pageText = pages.map(([, html]) => html).join('\n');
+  const pageText = `${pages.map(([, html]) => html).join('\n')}\n${extraText}`;
   for (const rel of imgFiles) {
     if (isPlaceholderImg(rel)) continue;
     // Pages reference images with the full path (e.g. {{root}}assets/img/6l6/6l6_amp.webp).

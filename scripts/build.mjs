@@ -31,7 +31,7 @@ const GIT_CONCURRENCY = 8;
 // Non-HTML files that also go through the token pass.
 const TEMPLATE_FILES = new Set(['robots.txt']);
 const CSS_BUNDLE = 'css/site.css';
-const CSS_BUNDLE_SOURCES = [
+const CSS_SOURCE_FILES = [
   'css/base.css',
   'css/layout.css',
   'css/components.css',
@@ -39,6 +39,19 @@ const CSS_BUNDLE_SOURCES = [
   'css/responsive.css',
   'css/terminal.css',
 ];
+
+function bundleSources({ clean, winter, terminal }) {
+  const includeWinter = !clean || winter;
+  const includeTerminal = !clean || terminal;
+  return [
+    'css/base.css',
+    'css/layout.css',
+    'css/components.css',
+    ...(includeWinter ? ['css/winter.css'] : []),
+    'css/responsive.css',
+    ...(includeTerminal ? ['css/terminal.css'] : []),
+  ];
+}
 
 const isSkipped = (rel) => SKIP_DIRS.has(rel.split('/')[0]) || SKIP_PATHS.some((prefix) => rel === prefix || rel.startsWith(`${prefix}/`)) || SKIP_FILES.has(rel) || SKIP_FILES.has(path.posix.basename(rel));
 // Our own ES modules (js/main.js, nav.js, projects.js) get their relative
@@ -50,7 +63,7 @@ const isOwnJs = (rel) => rel.startsWith('js/') && !rel.startsWith('js/vendor/') 
 // JS embed versions of referenced files, so their output content is hashed
 // instead of the source. The module graph is acyclic, so iterating until the
 // map stops changing converges deterministically.
-async function computeVersions(files) {
+async function computeVersions(files, cssBundleSources) {
   const versions = new Map();
   const outputs = new Map(); // rel -> processed text for css / own-js
   const textSources = new Map(); // rel -> raw source for css / own-js
@@ -68,7 +81,7 @@ async function computeVersions(files) {
       versions.set(rel, hash);
       outputs.set(rel, output);
     }
-    const cssBundle = CSS_BUNDLE_SOURCES.map((rel) => outputs.get(rel)).join('\n');
+    const cssBundle = cssBundleSources.map((rel) => outputs.get(rel)).join('\n');
     const cssBundleHash = shortHash(cssBundle);
     if (cssBundleHash !== versions.get(CSS_BUNDLE)) changed = true;
     versions.set(CSS_BUNDLE, cssBundleHash);
@@ -78,7 +91,7 @@ async function computeVersions(files) {
   return { versions, outputs };
 }
 
-function bundleStylesheets(html) {
+function bundleStylesheets(html, cssBundleSources) {
   let inserted = false;
   const bundled = html.replace(/<link\b[^>]*>/gi, (tag) => {
     if (!/\brel="stylesheet"/i.test(tag)) return tag;
@@ -86,7 +99,9 @@ function bundleStylesheets(html) {
     if (!hrefMatch) return tag;
     const href = hrefMatch[1];
     const pathname = href.split(/[?#]/)[0].replaceAll('\\', '/');
-    if (!CSS_BUNDLE_SOURCES.some((source) => pathname.endsWith(source))) return tag;
+    const source = CSS_SOURCE_FILES.find((candidate) => pathname.endsWith(candidate));
+    if (!source) return tag;
+    if (!cssBundleSources.includes(source)) return '';
     if (inserted) return '';
     inserted = true;
     const bundleHref = `${href.slice(0, href.lastIndexOf('/') + 1)}site.css`;
@@ -95,7 +110,14 @@ function bundleStylesheets(html) {
   return bundled.replace(/^[\t ]+(?=\r?$)/gm, '');
 }
 
-async function build({ check = false, clean = false } = {}) {
+async function removeUnusedImages(pages, css) {
+  const pageText = `${pages.map(([, html]) => html).join('\n')}\n${css}`;
+  const images = (await walk(DIST)).filter((rel) => rel.startsWith('assets/img/') && !pageText.includes(rel));
+  await Promise.all(images.map((rel) => rm(path.join(DIST, rel), { force: true })));
+}
+
+async function build({ check = false, clean = false, winter = false, terminal = false, noImg = false } = {}) {
+  const cssBundleSources = bundleSources({ clean, winter, terminal });
   const site = await loadSite();
   const { defaultLang } = site;
   const pageIndex = await loadPages(site);
@@ -137,7 +159,7 @@ async function build({ check = false, clean = false } = {}) {
   }
 
   const files = (await walk(SRC)).filter((rel) => !isSkipped(rel));
-  const { versions, outputs } = await computeVersions(files);
+  const { versions, outputs } = await computeVersions(files, cssBundleSources);
   if (!check) {
     const bundlePath = path.join(DIST, CSS_BUNDLE);
     await mkdir(path.dirname(bundlePath), { recursive: true });
@@ -152,7 +174,7 @@ async function build({ check = false, clean = false } = {}) {
     const isHtml = rel.endsWith('.html');
     if (!isHtml && !TEMPLATE_FILES.has(rel)) {
       if (check) continue; // validation only: nothing to write
-      if (CSS_BUNDLE_SOURCES.includes(rel)) continue;
+      if (CSS_SOURCE_FILES.includes(rel)) continue;
       await mkdir(path.dirname(to), { recursive: true });
       // CSS and our own JS are rewritten (url/import cache busting) in dist/.
       if (outputs.has(rel)) await writeFile(to, outputs.get(rel));
@@ -234,7 +256,7 @@ async function build({ check = false, clean = false } = {}) {
     ctx.flasher = isFlasherPage(output);
     output = applyTokens(output, ctx);
     output = applyDirectives(output, ctx, lists, nav, footerNav, strings);
-    output = bundleStylesheets(output);
+    output = bundleStylesheets(output, cssBundleSources);
     // Cache busting before raw blocks are restored, so code samples stay as-is.
     output = applyCacheBusting(output, rel, versions);
     output = restoreRaw(output, raw);
@@ -268,6 +290,8 @@ async function build({ check = false, clean = false } = {}) {
     if (isHtml) infoByRel.set(rel, { lang, pagePath: page.pagePath, isCommon: page.isCommon });
   }
 
+  if (!check && noImg) await removeUnusedImages(pages, outputs.get(CSS_BUNDLE));
+
   // In --check mode nothing was written, so resolve links against wwwroot/.
   const base = check ? SRC : DIST;
   // RSS feed per language (<lang>/feed.xml), written after the checks.
@@ -279,7 +303,7 @@ async function build({ check = false, clean = false } = {}) {
   checkModuleLinks(pages, moduleLinks);
   checkTranslationCoverage(site, pageIndex);
   checkLanguageLinks(pages, infoByRel, site, pageDir);
-  await checkUnusedAssets(pages);
+  await checkUnusedAssets(pages, outputs.get(CSS_BUNDLE));
   checkPlaceholderText(pages);
   checkAnchors(pages);
   for (const [rel, html] of pages) {
@@ -324,11 +348,20 @@ async function build({ check = false, clean = false } = {}) {
 
 // --check: validate everything, write nothing (used by `npm run check` and
 // the pre-commit hook). Errors print like a normal build and exit non-zero.
-const check = process.argv.includes('--check');
-const clean = process.argv.includes('--clean');
+const flags = new Set(process.argv.slice(2));
+const knownFlags = new Set(['--check', '--clean', '--winter', '--terminal', '--no-img']);
+const unknownFlags = [...flags].filter((flag) => !knownFlags.has(flag));
+
+const check = flags.has('--check');
+const clean = flags.has('--clean');
+const winter = flags.has('--winter');
+const terminal = flags.has('--terminal');
+const noImg = flags.has('--no-img');
 
 try {
-  const count = await build({ check, clean });
+  if (unknownFlags.length > 0) throw new Error(`Unknown build flag(s): ${unknownFlags.join(', ')}`);
+  if ((winter || terminal || noImg) && !clean) throw new Error('--winter, --terminal and --no-img require --clean');
+  const count = await build({ check, clean, winter, terminal, noImg });
   if (errors.length > 0) {
     console.error(`Build failed with ${errors.length} error(s):`);
     errors.forEach((message) => console.error(`  - ${message}`));
